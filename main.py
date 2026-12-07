@@ -1,5 +1,5 @@
 from screen import Screen
-from Keyboard import key_down,escape_down 
+import Keyboard
 import time
 import sys
 import random
@@ -152,14 +152,14 @@ def process_input():
     snake_body.pop()
 
 
-    if escape_down(): quit_requested = True
+    if Keyboard.escape_down(): quit_requested = True
     if can_change == True:
-        if key_down('a'):
+        if Keyboard.key_down('a'):
             snake_angle = (snake_angle - 1) % 4
             can_change = False
             change_time += time.perf_counter()
 
-        if key_down('d'):
+        if Keyboard.key_down('d'):
             snake_angle = (snake_angle + 1) % 4
             can_change = False
             change_time += time.perf_counter()
@@ -171,6 +171,7 @@ def update():
         return
     now_time = time.perf_counter()
     delta_time = now_time - change_time
+    Keyboard.process_input()
     if can_change == False:
         if delta_time > 0.1:
             can_change = True

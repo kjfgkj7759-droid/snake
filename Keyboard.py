@@ -6,7 +6,6 @@
 
 import ctypes
 
-
 def _user32():
     if not hasattr(ctypes, "windll"):
         return None
@@ -25,3 +24,39 @@ def escape_down() -> bool:
     if user32 is None:
         return False
     return bool(user32.GetAsyncKeyState(0x1B) & 0x8000)
+
+KEYS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+curr_keys = set()
+prev_keys = set()
+
+def reset_input():
+    prev_keys.clear()
+    curr_keys.clear()
+
+def process_input():
+    global curr_keys, prev_keys
+    prev_keys = curr_keys
+    curr_keys = set()
+    for key in KEYS:
+        if key_down(key):
+            curr_keys.add(key)
+    if escape_down():
+        curr_keys.add('ESCAPE')
+
+def key_pressed(key:str)-> bool:
+    key = key.upper()
+    if key not in prev_keys and key in curr_keys:
+        return True
+    return False
+
+def key_held(key:str)-> bool:
+    key = key.upper()
+    if key in prev_keys and key in curr_keys:
+        return True
+    return False
+
+def key_released(key:str)-> bool:
+    key = key.upper()
+    if key in prev_keys and key not in curr_keys:
+        return True
+    return False
